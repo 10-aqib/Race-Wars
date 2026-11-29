@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.npm-cache/
+*.log
+.env
+.env.*
+!.env.example
+frontend/test-results/
+frontend/qa-output/
+.vercel

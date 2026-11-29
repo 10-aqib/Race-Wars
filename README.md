@@ -1,213 +1,154 @@
 # 🏎️ RACE WARS
 ### Race. Survive. Dominate.
 
-**Race Wars** is a browser-based 3D car racing game built to deliver an immersive racing experience through realistic 3D vehicle rendering, interactive environments, competitive gameplay, and real-time multiplayer functionality.
+**Race Wars** is a browser-based 3D street-racing game set in a neon-lit night city. Drive a physically simulated sports car against AI rivals and civilian traffic on a 3.7 km circuit, or race friends online. No installation required.
 
-The game combines modern web technologies with a custom 3D racing engine to create an interactive experience where players can explore the garage, customize their vehicles, compete against AI opponents, challenge other players online, and track their racing performance.
+🔗 **Play now:** [race-wars.vercel.app](https://race-wars.vercel.app)
 
-Designed with an emphasis on visual quality, responsive gameplay, and real-time interaction, Race Wars brings the excitement of street racing directly to the browser without requiring a traditional game installation.
+The game combines modern web technologies with a custom 3D racing engine: real vehicle physics, competitive AI, a cinematic garage, procedural neon city, synthesized audio and real-time multiplayer.
 
 ---
 
 ## 🎮 Project Overview
 
-Race Wars is an interactive 3D racing experience that brings together single-player racing, free driving, and online multiplayer gameplay.
+Race Wars brings together offline racing against AI, free driving and online multiplayer.
 
-Players can select and customize vehicles, navigate a procedurally generated city environment, avoid traffic, use nitro boosts, recover from crashes, and compete for the highest race distance.
+Players watch a cinematic intro, choose and paint a car in the garage, set up a race in the lobby (laps, AI difficulty, traffic), and race a night circuit with laps, checkpoints and live positions. Results are calculated from real race progress.
 
-The project includes a dedicated frontend game environment and a separate Node.js multiplayer backend responsible for room management and real-time player communication.
+The project includes a dedicated frontend game (TypeScript + Three.js) and a separate Node.js multiplayer server that validates race progress.
 
 ### Key Highlights
 
-- Immersive 3D racing environment.
-- Real-time multiplayer room functionality.
-- Interactive vehicle selection and customization.
-- AI-controlled opponents and civilian traffic.
-- Multiple gameplay modes.
-- Dynamic racing camera and environment.
-- Vehicle performance and player statistics.
-- Customizable graphics, audio, and gameplay settings.
+- Fixed-timestep vehicle physics (grip, weight transfer, gears, handbrake, nitro, drifting).
+- AI opponents that use the same physics as the player, with Easy / Normal / Hard behaviour.
+- Neon cyberpunk night city with wet reflective roads.
+- Lap-based circuit racing with ordered checkpoints and accurate finishing order.
+- Procedural engine, tyre, brake, turbo, horn and traffic audio.
+- Real-time multiplayer with server-validated results.
 - Browser-based gameplay powered by WebGL.
 
 ---
 
 ## ✨ Features
 
-### 1. 🏁 Multiple Game Modes
+### 1. 🏁 Game Modes
 
-Race Wars currently includes two primary gameplay modes and an online multiplayer mode.
-
-**Time Race**
-- Competitive 60-second racing challenge.
-- Travel as much distance as possible before time expires.
-- Race against AI opponents.
-- Distance-based results and performance tracking.
+**Circuit Race (offline)**
+- 1, 2 or 3 laps of the 3.7 km Night Circuit.
+- Two AI rivals: **Rayan** (balanced) and **Zain** (aggressive).
+- AI difficulty: Easy, Normal or Hard. This changes reaction time, cornering commitment and overtaking, not speed cheats.
+- Traffic density: Off, Light or Heavy.
+- 3-2-1-GO countdown, live positions, lap and best-lap timing.
+- Results ranked by finish time, then by race progress.
 
 **Free Drive**
-- Unlimited driving without a race countdown.
-- Explore the environment at your own pace.
-- Practice steering, acceleration, braking, and boosting.
-- Enjoy unrestricted driving sessions.
+- Drive the city with no opponents and no time limit.
 
-**Multiplayer**
-- Create private racing rooms.
-- Join existing rooms using room codes.
-- Share room codes with friends.
-- Lobby-based player management.
-- Ready-up functionality.
-- Host-controlled race starting.
-- Real-time player synchronization.
-- Supports up to three players per room.
+**Multiplayer (online)**
+- Create a private room or join one with a 4-letter code.
+- Up to three players per room, with ready-up and a synchronised countdown.
+- The server tracks progress and times the finish; impossible progress and early finishes are rejected.
 
 ### 2. 🚗 Interactive Vehicle Garage
 
-The garage provides an interactive environment for browsing and configuring available vehicles.
-
-Features include:
-
-- Five selectable vehicle configurations.
-- Interactive 3D vehicle presentation.
-- Vehicle selection and navigation.
-- Customizable vehicle paint colors.
-- Performance statistics.
-- Speed, acceleration, handling, braking, and boost indicators.
-- Independent vehicle configuration management.
-
-**Available paint colors:**
-- Red
-- Blue
-- Green
-- Black
-- Yellow
+- Five cars with different physics: VORTEX R, APEX GT, NOVA RS, PHANTOM X and TITAN XR.
+- Car shown on a lit turntable; drag to rotate and scroll to zoom.
+- Paint colours: Red, Blue, Green, Black, White, Yellow.
+- Performance panel (speed, acceleration, handling, braking, nitro), measured by the physics simulation:
+  - top speed
+  - 0–100 km/h time
+  - 100–0 braking distance
+  - power, mass and nitro capacity
 
 ### 3. 🌆 3D Racing Environment
 
-The game features a 3D city environment designed to provide an engaging street-racing atmosphere.
-
-Environment features include:
-
-- Procedurally generated city buildings.
-- Dynamic road sections and road markers.
-- Civilian traffic vehicles.
-- Continuous environment recycling.
-- Follow-camera system.
-- 3D lighting and reflective vehicle surfaces.
-- Optimized vehicle model loading.
-- Collision detection and crash recovery.
+- **Neon city:** pink and blue towers, glass, concrete and brick buildings, LED bands, neon outlines and vertical neon signs.
+- **Street level:** lit storefronts, street trees and trackside sponsor boards.
+- **Wet road:** asphalt with puddle reflections, coloured streetlight reflections, light cones, and red/white kerbs.
+- **Atmosphere:** teal cloud sky, purple haze and a skyline.
+- **Traffic:** colourful civilian cars, including taxis and cars with neon underglow.
+- **Lighting:** bloom, colour grading, shadows and reflective car paint.
+- **Cameras:** chase, close and hood.
 
 ### 4. ⚡ Vehicle Driving Mechanics
 
-Race Wars includes an interactive vehicle-control system designed for responsive gameplay.
+- Realistic acceleration, top speed, braking and reverse.
+- Smooth, speed-sensitive steering.
+- Automatic 6-speed gearbox with RPM.
+- Nitro boost that adds real power and recharges.
+- **Drifting:** hold **W + S** (power drift) or use the handbrake. Steer to control the slide; drifting refills nitro faster and scores DRIFT points.
+- Barrier and car-to-car collisions with sparks, camera shake and sound.
+- Reset to track with **R**.
 
-Driving mechanics include:
+### 5. 🤖 AI Opponents & Traffic
 
-- Acceleration.
-- Braking and reverse driving.
-- Left and right steering.
-- Nitro boost.
-- Vehicle collision detection.
-- Crash and recovery mechanics.
-- Dynamic speed display.
-- Camera movement and feedback.
+- AI follows a racing line, brakes for corners, picks lanes, overtakes and recovers from crashes.
+- Civilian traffic keeps its lane, follows cars at safe gaps and honks at near misses.
 
-### 5. 👥 Real-Time Multiplayer System
+### 6. 🔊 Audio
 
-The multiplayer architecture uses Socket.IO to facilitate communication between connected players.
+- V8-style engine driven by real RPM and throttle.
+- Gear-change cut, turbo blow-off and gearbox clunk.
+- Tyre squeal from real tyre slip, rumble strips and wind.
+- Brake hiss and squeal.
+- Nitro whistle and whoosh.
+- Car horn (**H**).
+- Spatial traffic engine sounds with Doppler, and traffic horns.
 
-Features include:
+### 7. 👥 Real-Time Multiplayer System
 
-- Private room creation.
-- Room-code-based joining.
-- Player lobby synchronization.
-- Player readiness management.
-- Host and participant handling.
-- Live opponent positioning.
-- Multiplayer race countdown.
-- Player disconnection handling.
-- Room cleanup and state management.
-- Server-side message validation.
+- Socket.IO rooms, lobby sync and ready states.
+- Live opponent positions with smoothing.
+- Server-side progress validation, server-timed finishes and server rankings.
+- Disconnect handling with a clear "connection lost" message.
+- Malformed messages are ignored.
 
-### 6. 📊 Player Profile & Statistics
+### 8. 📊 Player Profile & Statistics
 
-The profile section provides an overview of individual racing performance.
+- Driver name.
+- Races, wins, podiums and win rate.
+- Best lap, top speed and total distance.
 
-Available statistics include:
+### 9. ⚙️ Customizable Settings
 
-- Total races played.
-- Number of wins.
-- Best racing distance.
-- Highest recorded speed.
-- Win percentage.
+**Gameplay:** speed unit, default camera, camera shake, HUD, minimap, intro on startup.
+**Controls:** WASD and arrow keys both work at all times (full key list in game).
+**Graphics:** quality (Low / Medium / High), shadows, reflections, anti-aliasing.
+**Audio:** mute, master, music, engine, effects and interface volume.
 
-Statistics are refreshed when entering the profile screen.
-
-### 7. ⚙️ Customizable Settings
-
-Players can personalize their gaming experience through dedicated settings panels.
-
-**Gameplay Settings**
-- Camera shake.
-- HUD visibility.
-- Speed measurement units.
-- Minimap visibility.
-
-**Control Settings**
-- WASD controls.
-- Arrow-key controls.
-- Configurable control presets.
-
-**Graphics Settings**
-- Graphics quality.
-- Shadows.
-- Reflections.
-- Anti-aliasing.
-
-**Audio Settings**
-- Background music volume.
-- Sound effects volume.
-- Interface audio settings.
-
-A reset-to-defaults option is also available.
+All settings and statistics are saved in the browser.
 
 ---
 
 ## 🛠️ Technology Stack
 
-Race Wars is developed using modern JavaScript and web-based 3D technologies.
-
 | Technology | Purpose |
 |---|---|
-| HTML5 | Game structure and interface |
-| CSS3 | UI styling and animations |
-| TypeScript | Frontend application logic |
-| JavaScript | Backend and supporting logic |
-| Three.js | 3D rendering and game environment |
-| WebGL | Hardware-accelerated graphics |
-| Node.js | Backend runtime |
-| Express.js | Backend HTTP server |
+| HTML5 / CSS3 | Game interface and HUD |
+| TypeScript | Game logic, physics, AI and UI |
+| Three.js / WebGL | 3D rendering, post-processing |
+| Web Audio API | Procedural engine, effects and music |
+| Node.js + Express | Multiplayer server |
 | Socket.IO | Real-time multiplayer communication |
-| Vite | Frontend development and build tooling |
-| Playwright | Browser-based regression testing |
-| npm | Dependency and package management |
+| Vite | Development server and production build |
+| Playwright | Browser end-to-end testing |
+| Vercel | Frontend hosting |
 
 ### Architecture
 
-The project follows a separated frontend and backend architecture.
-
 **Frontend**
-- Renders the 3D game environment.
-- Handles vehicle movement and gameplay.
-- Manages the user interface.
-- Controls game modes and settings.
-- Communicates with the multiplayer server.
+- `vehicle/`: car physics simulation (no rendering).
+- `physics/`: collisions with barriers and other cars.
+- `track/`: the circuit, checkpoints and racing line.
+- `ai/`: racing AI, traffic drivers and difficulty settings.
+- `race/`: grid, countdown, laps, ranking and traffic.
+- `render/` and `world/`: car visuals, cameras, particles, the city and the garage.
+- `audio/`: race audio engine.
+- `ui/`: screens, HUD and minimap.
 
 **Backend**
-- Manages multiplayer connections.
-- Creates and maintains racing rooms.
-- Handles room membership.
-- Synchronizes multiplayer state.
-- Validates incoming network messages.
-- Manages race countdowns and room lifecycle.
+- Rooms, membership, ready states and countdown.
+- Progress validation, finish validation and rankings.
 
 ---
 
@@ -217,13 +158,16 @@ The project follows a separated frontend and backend architecture.
 Race-Wars/
 │
 ├── frontend/
-│   ├── public/
+│   ├── public/            car model, Draco decoder
 │   ├── src/
+│   │   ├── game/          physics, AI, race, rendering, world, audio
+│   │   ├── ui/            screens and HUD
+│   │   ├── state/         settings, profile, state machine
+│   │   └── network/       multiplayer client
+│   ├── tests/             e2e and screenshot tests
 │   ├── index.html
-│   ├── package.json
-│   ├── regression.mjs
-│   ├── world-regression.mjs
-│   └── regression-results.json
+│   ├── vercel.json
+│   └── package.json
 │
 ├── backend/
 │   ├── server.js
@@ -234,22 +178,16 @@ Race-Wars/
 └── .gitignore
 ```
 
-*Note: This is a simplified logical overview. Refer to the repository for the complete directory structure.*
-
 ---
 
 ## 🚀 Installation & Setup
 
-Follow these instructions to run Race Wars locally.
-
 ### Prerequisites
 
-Make sure you have installed:
-
-- Node.js (LTS recommended).
+- Node.js 20+ (LTS recommended).
 - npm.
 - Git.
-- A modern browser with WebGL support.
+- A modern browser with WebGL and hardware acceleration enabled.
 
 ### Step 1: Clone the Repository
 
@@ -257,53 +195,39 @@ Make sure you have installed:
 git clone https://github.com/10-aqib/Race-Wars.git
 ```
 
-Navigate into the project:
-
 ```bash
 cd Race-Wars
 ```
 
-### Step 2: Install Backend Dependencies
+### Step 2: Start the Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**. That's all you need to race the AI offline.
+
+### Step 3: (Optional) Start the Multiplayer Server
+
+In another terminal:
 
 ```bash
 cd backend
 npm install
-```
-
-### Step 3: Start the Backend Server
-
-```bash
 npm start
 ```
 
-Keep this terminal running.
+**Important:** For a separately hosted frontend, set `VITE_SERVER_URL` to the server address when building. The Vercel deployment hosts the frontend only, so online multiplayer there needs the server hosted elsewhere (for example Render, Railway or Fly.io).
 
-### Step 4: Install Frontend Dependencies
-
-Open another terminal:
+### Production Build
 
 ```bash
-cd Race-Wars/frontend
-npm install
+cd frontend
+npm run build
+npm run preview
 ```
-
-### Step 5: Start the Frontend
-
-```bash
-npm run dev -- --host 127.0.0.1
-```
-
-### Step 6: Launch the Game
-
-Open your browser and visit:
-
-```text
-http://127.0.0.1:5173
-```
-
-The Race Wars application should now load.
-
-**Important:** For multiplayer connections from other devices or a separately hosted frontend, configure the appropriate backend URL using the `VITE_SERVER_URL` environment variable.
 
 ---
 
@@ -311,84 +235,64 @@ The Race Wars application should now load.
 
 | Action | Keyboard |
 |---|---|
-| Accelerate | W |
-| Brake / Reverse | S |
-| Steer Left | A |
-| Steer Right | D |
+| Accelerate | W / ↑ |
+| Brake / Reverse | S / ↓ |
+| Steer | A / D or ← / → |
+| Power Drift | W + S together |
+| Handbrake | Space |
 | Nitro Boost | Shift |
-| Recover After Crash | R |
-| Pause Game | Escape |
-
-Players can also switch to arrow-key controls through the settings menu.
+| Change Camera | C |
+| Horn | H |
+| Reset to Track | R |
+| Mute | M |
+| Pause | Escape |
 
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-Race Wars includes automated regression testing to verify important gameplay, rendering, networking, and application behavior.
+```bash
+cd frontend
+npm test
+```
 
-### Testing Tools
+```bash
+cd frontend
+npm run test:prod
+```
 
-- Playwright browser automation.
-- Node.js regression testing.
-- TypeScript compilation.
-- Vite production build.
-- Backend syntax validation.
-- Environment and world-state regression checks.
+```bash
+cd frontend
+npm run test:screens
+```
 
-### Verified Test Coverage
+- `npm test` runs the end-to-end suite against the dev server.
+- `npm run test:prod` builds the game and runs the suite against the production build.
+- `npm run test:screens` captures screenshots at 1920×1080, 1600×900 and 1366×768.
 
-The documented regression suite includes:
+The suite drives the real game in Chromium with keyboard and mouse. Coverage:
+- **Startup:** loading, menus, garage and lobby.
+- **Race start:** countdown and the control lock until GO.
+- **Driving:** acceleration, braking, reverse, steering, handbrake, power drift and nitro.
+- **Collisions:** barriers and car-to-car contact.
+- **In race:** camera switching, input safety on focus loss, reset, pause and resume.
+- **Race logic:** AI driving, checkpoints, finish order, results and race again.
+- **Stability:** memory over repeated races, saved settings and HUD layout at different window sizes.
+- **AI and anti-cheat:** difficulty differences, and no shortcuts by reversing or cutting.
+- **Multiplayer:** a two-browser online race, plus server rejection of cheating and disconnect handling.
 
-- 3D vehicle model and Draco loading.
-- Camera positioning and geometry.
-- Vehicle acceleration and braking.
-- Steering, reverse, and boost.
-- Road coverage and environment recycling.
-- Pause and settings behavior.
-- Crash recovery.
-- Race completion and results.
-- Profile statistics.
-- Free Drive functionality.
-- Graphics settings.
-- Player-name escaping.
-- Multiplayer room capacity.
-- Malformed network messages.
-- Multiplayer player synchronization.
-- Race replay.
-- Countdown cancellation.
-- Missing-model fallback.
-- WebGL error handling.
-- Browser error monitoring.
-
-### Latest Documented Test Results
-
-- 19 browser/server regression checks passed.
-- Focused world regression checks completed.
-- TypeScript/Vite production build passed.
-- Backend JavaScript syntax validation passed.
-
-For additional technical details, see [AUDIT.md](./AUDIT.md).
+Details and the latest results are in [AUDIT.md](./AUDIT.md).
 
 ---
 
 ## 🔮 Future Development
 
-The following improvements are potential future development goals:
-
 - Additional unique 3D vehicle models.
-- More detailed city environments.
-- Advanced AI driving and opponent behavior.
-- Improved rival-to-rival collision mechanics.
-- Additional race tracks and distances.
-- Difficulty selection.
-- Mobile touch driving controls.
-- Server-authoritative movement and race validation.
-- Advanced multiplayer matchmaking.
-- Global leaderboards.
-- Online player profiles.
+- More tracks and weather (rain, fog).
+- Touch and gamepad controls.
+- Server-authoritative multiplayer physics and shared traffic.
+- Global leaderboards and online profiles.
 - Expanded vehicle customization.
-- Further performance optimization.
 
 These items are not represented as completed features.
 
@@ -396,19 +300,11 @@ These items are not represented as completed features.
 
 ## ⚠️ Current Development Limitations
 
-For transparency, the current implementation has some limitations:
-
-- The five garage configurations currently share one supplied Ferrari convertible 3D model.
-- The implemented gameplay modes are 60-second Time Race and unlimited Free Drive.
-- Multiplayer supports a maximum of three players per room.
-- AI avoidance behavior is basic.
-- Full rival-to-rival collisions are not implemented.
-- Movement remains client-driven; comprehensive server-authoritative anti-cheat is not implemented.
-- Touch-based mobile driving controls are not implemented.
-- Anti-aliasing changes require an application reload.
-- Actual GPU performance and multiplayer latency require testing on target devices and networks.
-
-The project is actively documented and can be extended with additional features and optimizations.
+- All five cars share one 3D model (the three.js example sports car, CC BY 4.0). They are distinguished by paint, wing and trim. Replace the model before any commercial release.
+- Online multiplayer validates progress on the server but is not a full server-side physics simulation; traffic is not shared between players.
+- Keyboard only (no touch or gamepad driving).
+- Audio is synthesized rather than recorded.
+- Real GPU performance should be checked on target devices; use the Low graphics preset on weaker hardware.
 
 ---
 
@@ -427,6 +323,8 @@ Project Repository: [Race Wars](https://github.com/10-aqib/Race-Wars)
 ## 📜 License
 
 No specific open-source license has been declared in this repository. All rights and permissions should be treated according to the repository owner's terms unless a license is added.
+
+Third-party assets: car model from the three.js examples ("Ferrari 458 Italia" by vicent091036, CC BY 4.0); Draco decoder (Apache-2.0); Barlow and Barlow Condensed fonts (SIL Open Font License 1.1).
 
 ---
 
