@@ -14,7 +14,9 @@ const PROFILES: Record<Kind, [number, number][]> = {
   van: [[-2.4, 0.35], [-2.4, 1.15], [-1.7, 1.95], [2.4, 2.05], [2.4, 0.35]],
 };
 const geoCache = new Map<Kind, THREE.BufferGeometry>();
-const COLORS = [0xd8d8d8, 0x8b8f96, 0x1b1c20, 0x23324f, 0x5a1a1a, 0x3c4a3c, 0xb7b0a0];
+/** Vivid street palette: taxi yellow, cherry red, electric blue, white, violet, orange, teal, hot pink, silver, black. */
+const COLORS = [0xf2b705, 0xc8141e, 0x1e4dd8, 0xeeeeee, 0x6a2bd6, 0xff6a13, 0x0fb5a8, 0xe0218a, 0xb8bcc4, 0x16171a];
+const UNDERGLOW = [0xff2fb5, 0x22e0ff, 0x3d5bff, 0x9b4dff, 0x5cff7a];
 
 function bodyGeometry(kind: Kind): THREE.BufferGeometry {
   const hit = geoCache.get(kind);
@@ -40,11 +42,12 @@ export class TrafficView {
   private wheels: THREE.Mesh[] = [];
   private tailMat: THREE.MeshStandardMaterial;
   private tailGlows: THREE.Sprite[] = [];
-  private bodyMat: THREE.MeshStandardMaterial;
+  private bodyMat: THREE.MeshPhysicalMaterial;
 
   constructor(seed: number) {
     const kind: Kind = (['sedan', 'sedan', 'suv', 'van'] as Kind[])[seed % 4];
-    this.bodyMat = new THREE.MeshStandardMaterial({ color: COLORS[seed % COLORS.length], metalness: 0.5, roughness: 0.35 });
+    const paint = COLORS[(seed * 7 + 3) % COLORS.length];
+    this.bodyMat = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.45, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12 });
     const body = new THREE.Mesh(bodyGeometry(kind), this.bodyMat);
     body.castShadow = true;
     this.group.add(body);
@@ -66,6 +69,19 @@ export class TrafficView {
       g.position.set(x, 0.85, rear + 0.1); g.scale.setScalar(0.8); this.group.add(g); this.tailGlows.push(g);
       const hg = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xfff0d0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 }));
       hg.position.set(x, 0.72, -rear - 0.1); hg.scale.setScalar(0.9); this.group.add(hg);
+    }
+    // Taxi roof sign on yellow sedans
+    if (paint === 0xf2b705 && kind === 'sedan') {
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.32), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffe08a, emissiveIntensity: 1.6 }));
+      sign.position.set(0, 1.55, 0.1); this.group.add(sign);
+    }
+    // Neon underglow on some cars
+    if (seed % 3 !== 0) {
+      const glowCol = UNDERGLOW[seed % UNDERGLOW.length];
+      const ug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, color: glowCol, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+      ug.position.y = 0.04; ug.renderOrder = 2; this.group.add(ug);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.04, 4.2), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: glowCol, emissiveIntensity: 2.5 }));
+      strip.position.y = 0.22; this.group.add(strip);
     }
     this.group.visible = false;
   }

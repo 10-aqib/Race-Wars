@@ -39,7 +39,8 @@ export function createNightCityEnv(renderer: THREE.WebGLRenderer): THREE.Texture
   }
   for (let i = 0; i < 40; i++) {
     const a = (i / 40) * Math.PI * 2;
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(4 + (i % 3) * 3, 6 + (i % 5) * 3), emissive(i % 3 ? 0x6f86b8 : 0xc29a6a, 1.6));
+    const neonCols = [0x6f86b8, 0xc29a6a, 0xff2fb5, 0x3d5bff, 0x22e0ff];
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(4 + (i % 3) * 3, 6 + (i % 5) * 3), emissive(neonCols[i % neonCols.length], i % 5 > 1 ? 2.4 : 1.6));
     w.position.set(Math.cos(a) * 40, 4 + (i % 4) * 4, Math.sin(a) * 40);
     w.lookAt(0, 4, 0); scene.add(w);
   }

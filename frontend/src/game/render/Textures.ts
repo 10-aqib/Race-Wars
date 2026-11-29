@@ -97,8 +97,10 @@ export function roadTextures(): { map: THREE.Texture; rough: THREE.Texture } {
     // Dashed separators: 4.5 m dash, 7.5 m gap
     for (const l of [-4, 0, 4]) ctx.fillRect(px(l) - 5, 0, 10, H * (4.5 / ROAD_TEX_LENGTH));
     // Rumble strips on shoulders
-    ctx.fillStyle = 'rgba(200,200,190,0.35)';
-    for (let y = 0; y < H; y += 32) { ctx.fillRect(px(-9.6), y, px(-8.8) - px(-9.6), 14); ctx.fillRect(px(8.8), y, px(9.6) - px(8.8), 14); }
+    for (let y = 0, k = 0; y < H; y += 64, k++) {
+      ctx.fillStyle = k % 2 ? '#e8e6e0' : '#c4161c';
+      ctx.fillRect(px(-9.7), y, px(-8.75) - px(-9.7), 64); ctx.fillRect(px(8.75), y, px(9.7) - px(8.75), 64);
+    }
     // Cracks and patches
     const rnd = mulberry32(3);
     ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5;
@@ -149,13 +151,42 @@ export function skylineTexture(): THREE.Texture {
   });
 }
 
-/** Night sky gradient with a faint city glow on the horizon. */
+/** Night sky: deep blue-teal gradient with neon-lit teal clouds (after the reference street). */
 export function skyTexture(): THREE.Texture {
   return make('sky', () => {
-    const [c, ctx] = canvas(16, 512);
+    const [c, ctx] = canvas(1024, 512);
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#02040a'); g.addColorStop(0.55, '#0a1222'); g.addColorStop(0.8, '#1d2438'); g.addColorStop(1, '#2a2a36');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 512);
+    g.addColorStop(0, '#04080d'); g.addColorStop(0.45, '#0b2027'); g.addColorStop(0.75, '#16343a'); g.addColorStop(1, '#2a1f3a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+    const rnd = mulberry32(31);
+    for (let i = 0; i < 160; i++) {
+      const x = rnd() * 1024, y = 120 + rnd() * 260, r = 30 + rnd() * 110;
+      const cg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const lit = y > 300 ? 'rgba(120,70,150,' : 'rgba(70,150,150,';
+      cg.addColorStop(0, `${lit}${0.08 + rnd() * 0.1})`); cg.addColorStop(1, `${lit}0)`);
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x, y, r * 1.8, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    return c;
+  });
+}
+
+/** Trackside advertising boards (fictional sponsors), 4 × 2 atlas. */
+export const AD_COUNT = 8;
+export function adAtlas(): THREE.Texture {
+  return make('ads', () => {
+    const W = 512, H = 96;
+    const [c, ctx] = canvas(W * 2, H * 4);
+    const ads: [string, string, string][] = [
+      ['TIRES TIRES', '#f2c21b', '#1a2a8a'], ['ALIEN ENERGY', '#0c0c0c', '#5cff7a'], ['MONIQ', '#2a4bd6', '#ffffff'], ['RACE WARS', '#0b0b0d', '#ff2a3a'],
+      ['SPARKZ', '#1a1a1e', '#ff4fd8'], ['AKANO', '#111114', '#e8e8e8'], ['NEON FUEL', '#06222a', '#2fe8ff'], ['TURBO X', '#ff7a1a', '#111111'],
+    ];
+    ads.forEach(([text, bg, fg], i) => {
+      const x = (i % 2) * W, y = Math.floor(i / 2) * H;
+      ctx.fillStyle = bg; ctx.fillRect(x, y, W, H);
+      ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(x + 6, y + 6, W - 12, H - 12);
+      ctx.fillStyle = fg; ctx.font = 'italic 900 54px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + W / 2, y + H / 2 + 2);
+    });
     return c;
   });
 }

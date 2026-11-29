@@ -12,8 +12,12 @@ import { mulberry32 } from '../ai/AIController';
  * Everything is merged per material: a few draw calls for the whole city.
  */
 
-export type FacadeStyle = 'glass' | 'concrete' | 'brick' | 'dark';
-export const FACADE_STYLES: FacadeStyle[] = ['glass', 'concrete', 'brick', 'dark'];
+export type FacadeStyle = 'glass' | 'concrete' | 'brick' | 'dark' | 'neonPink' | 'neonBlue';
+/** Weighted pick list: neon towers appear often, as in the reference street. */
+export const FACADE_STYLES: FacadeStyle[] = ['glass', 'concrete', 'brick', 'dark', 'neonPink', 'neonBlue', 'neonPink', 'neonBlue', 'brick', 'glass'];
+
+/** Neon palette sampled from the reference: magenta, hot pink, violet, electric blue, cyan, red, orange, amber. */
+export const NEON = [0xff2fb5, 0xff5ad9, 0x9b4dff, 0x3d5bff, 0x22e0ff, 0xff2d2d, 0xff7a1a, 0xffc21f];
 
 const TEX = 512;
 /** World size covered by one facade tile (metres): 8 bays × 3 m, 8 floors × 3.5 m. */
@@ -75,19 +79,22 @@ export function facadeMaps(style: FacadeStyle): FacadeMaps {
   const [ce, emi] = canvas();
   const [cr, rough] = canvas();
   const [ch, height] = canvas();
-  emi.fillStyle = { glass: '#0d1520', concrete: '#1c1b19', brick: '#1d120d', dark: '#0b0c0f' }[style]; emi.fillRect(0, 0, TEX, TEX);
+  emi.fillStyle = { glass: '#0d1520', concrete: '#1c1b19', brick: '#1d120d', dark: '#0b0c0f', neonPink: '#1d0c1c', neonBlue: '#0b1224' }[style]; emi.fillRect(0, 0, TEX, TEX);
   const bays = 8, floors = 8, bw = TEX / bays, fh = TEX / floors;
   const warm = ['#ffd49a', '#ffc77d', '#ffe6bf', '#f9b56a'];
   const cool = ['#cfe2ff', '#a9c9ff', '#e8f1ff'];
-  const litColor = () => (rnd() < 0.7 ? warm : cool)[Math.floor(rnd() * 3)];
+  let litColor = () => (rnd() < 0.7 ? warm : cool)[Math.floor(rnd() * 3)];
+  const neon = style === 'neonPink' || style === 'neonBlue';
+  if (style === 'neonPink') litColor = () => ['#ff3fc0', '#ff7ae0', '#c45bff', '#ffd1f2'][Math.floor(rnd() * 4)];
+  if (style === 'neonBlue') litColor = () => ['#3d6bff', '#46e4ff', '#8fa8ff', '#e2f4ff'][Math.floor(rnd() * 4)];
 
-  if (style === 'glass') {
+  if (style === 'glass' || neon) {
     // Curtain wall: reflective blue-grey glass, thin aluminium mullions, office interiors behind glass
     col.fillStyle = '#1a2433'; col.fillRect(0, 0, TEX, TEX);
     rough.fillStyle = 'rgb(40,40,40)'; rough.fillRect(0, 0, TEX, TEX);
     height.fillStyle = '#808080'; height.fillRect(0, 0, TEX, TEX);
     for (let f = 0; f < floors; f++) {
-      const officeLit = rnd() < 0.42;
+      const officeLit = rnd() < (neon ? 0.55 : 0.42);
       for (let b = 0; b < bays; b++) {
         const x = b * bw, y = f * fh;
         const g = col.createLinearGradient(x, y, x + bw, y + fh);
@@ -101,8 +108,9 @@ export function facadeMaps(style: FacadeStyle): FacadeMaps {
           col.fillStyle = c; col.globalAlpha = 0.25; col.fillRect(x + 3, y + 4, bw - 6, fh - 16); col.globalAlpha = 1;
         }
       }
-      // Spandrel band
+      // Spandrel band (LED band on neon towers)
       col.fillStyle = '#0e131b'; col.fillRect(0, f * fh + fh - 9, TEX, 9);
+      if (neon && f % 2 === 0) { const c = style === 'neonPink' ? '#ff2fb5' : '#2fd8ff'; emi.fillStyle = c; emi.fillRect(0, f * fh + fh - 6, TEX, 3); col.fillStyle = c; col.fillRect(0, f * fh + fh - 6, TEX, 3); }
       rough.fillStyle = 'rgb(150,150,150)'; rough.fillRect(0, f * fh + fh - 9, TEX, 9);
       height.fillStyle = '#9a9a9a'; height.fillRect(0, f * fh + fh - 9, TEX, 9);
     }
@@ -231,10 +239,10 @@ export function facadeMaterial(style: FacadeStyle | 'store'): THREE.MeshStandard
   const m = style === 'store' ? storefrontMaps() : facadeMaps(style);
   return new THREE.MeshStandardMaterial({
     map: m.map, emissiveMap: m.emissive, emissive: 0xffffff,
-    emissiveIntensity: style === 'store' ? 0.62 : style === 'dark' ? 1.15 : 1.05,
+    emissiveIntensity: style === 'store' ? 0.45 : style === 'dark' ? 1.15 : style === 'neonPink' || style === 'neonBlue' ? 0.75 : 1.05,
     roughnessMap: m.rough, roughness: 1, normalMap: m.normal, normalScale: new THREE.Vector2(0.8, 0.8),
-    metalness: style === 'glass' ? 0.55 : style === 'dark' ? 0.35 : 0.05,
-    envMapIntensity: style === 'glass' ? 1.4 : 0.6,
+    metalness: style === 'glass' || style === 'neonPink' || style === 'neonBlue' ? 0.55 : style === 'dark' ? 0.35 : 0.05,
+    envMapIntensity: style === 'glass' || style === 'neonPink' || style === 'neonBlue' ? 1.4 : 0.6,
   });
 }
 
@@ -252,7 +260,7 @@ export function facadeBox(w: number, h: number, d: number, tileW = TILE_W, tileH
   return g;
 }
 
-export interface BuildingSpec { x: number; z: number; heading: number; w: number; d: number; h: number; style: FacadeStyle; seed: number; }
+export interface BuildingSpec { x: number; z: number; heading: number; w: number; d: number; h: number; style: FacadeStyle; seed: number; side: number; }
 
 /** Geometry buckets for a set of building specs, merged per material. */
 export function buildBuildings(specs: BuildingSpec[]): THREE.Group {
@@ -267,6 +275,9 @@ export function buildBuildings(specs: BuildingSpec[]): THREE.Group {
     g.translate(b.x, 0, b.z);
     return g;
   };
+  const neonParts = new Map<number, THREE.BufferGeometry[]>();
+  const signs: THREE.BufferGeometry[] = [];
+  const addNeon = (color: number, g: THREE.BufferGeometry) => { if (!neonParts.has(color)) neonParts.set(color, []); neonParts.get(color)!.push(g); };
   for (const b of specs) {
     const r = mulberry32(b.seed);
     const podiumH = 7;
@@ -284,6 +295,21 @@ export function buildBuildings(specs: BuildingSpec[]): THREE.Group {
       roofParts.push(place(new THREE.BoxGeometry(b.w + 0.4, 0.6, b.d + 0.4), b, 0, mainH + 0.3, 0)); // ledge
       topH = b.h;
     }
+    // Neon accents on the road-facing side: corner tubes, roofline, podium band, vertical sign
+    const face = -b.side * (b.w / 2 + 0.12);
+    if (r() < 0.8) {
+      const c = NEON[Math.floor(r() * NEON.length)];
+      for (const z of [-b.d / 2, b.d / 2]) addNeon(c, place(new THREE.BoxGeometry(0.22, mainH - podiumH, 0.22), b, face, podiumH + (mainH - podiumH) / 2, z));
+      addNeon(c, place(new THREE.BoxGeometry(0.22, 0.22, b.d), b, face, mainH - 0.3, 0));
+      if (r() < 0.6) addNeon(NEON[Math.floor(r() * NEON.length)], place(new THREE.BoxGeometry(0.2, 0.32, b.d + 1), b, face - b.side * 0.5, podiumH + 0.2, 0));
+      // Vertical LED fins every few metres on some towers
+      if (r() < 0.35) for (let z = -b.d / 2 + 4; z < b.d / 2; z += 5) addNeon(c, place(new THREE.BoxGeometry(0.15, (mainH - podiumH) * 0.9, 0.15), b, face, podiumH + (mainH - podiumH) * 0.5, z));
+    }
+    if (r() < 0.55 && mainH > 22) {
+      const sg = signBox(Math.floor(r() * SIGN_COUNT), b.side);
+      signs.push(place(sg, b, face - b.side * 0.7, podiumH + 3 + 4.5 + r() * Math.max(0, mainH - podiumH - 16), (r() - 0.5) * b.d * 0.6));
+    }
+
     // Parapet + rooftop equipment
     roofParts.push(place(new THREE.BoxGeometry(topW + 0.5, 1.1, topD + 0.5), b, 0, topH + 0.55, 0));
     const units = 2 + Math.floor(r() * 4);
@@ -310,6 +336,61 @@ export function buildBuildings(specs: BuildingSpec[]): THREE.Group {
     roof.name = 'rooftops';
     group.add(roof);
   }
+  for (const [color, list] of neonParts) {
+    const mesh = new THREE.Mesh(mergeGeometries(list), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: 3.2 }));
+    mesh.name = 'neon';
+    group.add(mesh);
+  }
+  if (signs.length) {
+    const t = signAtlas();
+    const mesh = new THREE.Mesh(mergeGeometries(signs), new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 2.2, color: 0x222222 }));
+    mesh.name = 'neon-signs';
+    group.add(mesh);
+  }
   (group.userData as { beacons: number[] }).beacons = roofLights;
   return group;
+}
+
+// ── Vertical neon signs ──────────────────────────────────────────────────────
+
+const SIGN_WORDS = ['HOTEL', 'BAR', 'CLUB', '24H', 'NOODLE', 'CAFE', 'NEON', 'ARCADE'];
+const SIGN_COLORS = ['#ff2fb5', '#3d7bff', '#22e0ff', '#ff3b2d', '#ff8a1c', '#ff5ad9', '#9b4dff', '#ffc21f'];
+const SIGN_COUNT = SIGN_WORDS.length;
+let signTex: THREE.Texture | null = null;
+
+/** Atlas of vertical neon signs: dark board, glowing border and stacked letters. */
+function signAtlas(): THREE.Texture {
+  if (signTex) return signTex;
+  const cw = 128, ch = 512;
+  const [c, ctx] = canvas(cw * SIGN_COUNT, ch);
+  ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, c.width, ch);
+  SIGN_WORDS.forEach((word, i) => {
+    const x = i * cw, col = SIGN_COLORS[i];
+    ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.shadowColor = col; ctx.shadowBlur = 14;
+    ctx.strokeRect(x + 10, 10, cw - 20, ch - 20);
+    ctx.fillStyle = col; ctx.font = 'bold 64px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const step = (ch - 60) / word.length;
+    [...word].forEach((ch2, k) => ctx.fillText(ch2, x + cw / 2, 40 + step * (k + 0.5)));
+    ctx.shadowBlur = 0;
+  });
+  signTex = tex(c, true);
+  signTex.wrapS = signTex.wrapT = THREE.ClampToEdgeWrapping;
+  return signTex;
+}
+
+/** Thin box whose two large faces show one atlas cell (readable from both directions of travel). */
+function signBox(index: number, side: number): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(0.3, 9, 2.2);
+  const uv = g.getAttribute('uv');
+  const u0 = index / SIGN_COUNT, u1 = (index + 1) / SIGN_COUNT;
+  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
+    const i = f * 4 + v;
+    if (f <= 1) {
+      // ±X faces; flip so letters read correctly from the road side
+      const uu = uv.getX(i), vv = uv.getY(i);
+      const flip = (f === 0) === (side > 0);
+      uv.setXY(i, u0 + (flip ? 1 - uu : uu) * (u1 - u0), vv);
+    } else uv.setXY(i, 0.001, 0.001);
+  }
+  return g;
 }
